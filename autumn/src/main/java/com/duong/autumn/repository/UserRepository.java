@@ -22,6 +22,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.id = :id AND u.isDelete = 0")
     Optional<User> findActiveById(@Param("id") Long id);
 
+    // Khóa dòng người dùng cho đến khi giao dịch đăng ký token thiết bị kết thúc.
+    @Query(value = "SELECT COALESCE(token_version, 0) FROM users WHERE id = :userId AND is_delete = 0 FOR UPDATE",
+            nativeQuery = true)
+    Integer findActiveTokenVersionForUpdate(@Param("userId") Long userId);
+
     // tim kiem user
 
     @Query("""

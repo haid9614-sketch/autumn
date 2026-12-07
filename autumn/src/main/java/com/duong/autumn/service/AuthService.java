@@ -31,6 +31,7 @@ import io.jsonwebtoken.JwtException;
 public class AuthService {
     private final UserRepository userRepository;
     private final TrendingFeedSessionRepository trendingFeedSessionRepository;
+    private final DeviceTokenService deviceTokenService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -109,7 +110,7 @@ public class AuthService {
         return response(user, pair);
     }
 
-    // Đăng xuất: Vô hiệu hóa JWT hiện tại và đóng toàn bộ phiên Trending đang mở của user
+    // Đăng xuất tài khoản: thu hồi JWT, token thông báo và các phiên Trending.
     @Transactional
     public MessageResponse logout() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -123,6 +124,7 @@ public class AuthService {
         if (userRepository.revokeTokensIfVersionMatches(userId, version(details.getUser())) != 1) {
             throw invalidSession();
         }
+        deviceTokenService.unregisterAllMyTokens(userId);
         trendingFeedSessionRepository.releaseAllActiveByUserId(userId, Instant.now());
         SecurityContextHolder.clearContext();
 

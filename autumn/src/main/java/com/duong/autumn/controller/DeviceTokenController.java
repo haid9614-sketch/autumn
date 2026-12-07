@@ -25,11 +25,11 @@ public class DeviceTokenController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody RegisterDeviceTokenRequest request
     ) {
-        deviceTokenService.registerToken(userDetails.getId(), request);
+        deviceTokenService.registerToken(userDetails.getUser(), request);
         return ResponseEntity.ok(Map.of("message", "Đã đăng ký thiết bị nhận thông báo."));
     }
 
-    // Gọi ngay TRƯỚC khi gọi POST /api/auth/logout để chặn lộ thông báo sau khi đăng xuất
+    // Hủy nhận thông báo cho một thiết bị khi tài khoản vẫn đang đăng nhập.
     @PostMapping("/token/unregister")
     public ResponseEntity<?> unregisterToken(
             @AuthenticationPrincipal CustomUserDetails userDetails,

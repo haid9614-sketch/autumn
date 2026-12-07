@@ -21,13 +21,22 @@ public class DeviceTokenService {
     private final UserRepository userRepository;
 
     @Transactional
-    public void registerToken(Long userId, RegisterDeviceTokenRequest request) {
+    public void registerToken(User authenticatedUser, RegisterDeviceTokenRequest request) {
         String token = request.getToken().trim();
         String model = request.getModel().trim();
 
         if (!isValidExpoPushToken(token)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Expo Push Token không đúng định dạng (ExponentPushToken[...] hoặc ExpoPushToken[...]).");
+        }
+
+        Long userId = authenticatedUser.getId();
+        Integer authenticatedVersion = authenticatedUser.getTokenVersion();
+        int expectedVersion = authenticatedVersion == null ? 0 : authenticatedVersion;
+        Integer currentVersion = userRepository.findActiveTokenVersionForUpdate(userId);
+        if (currentVersion == null || currentVersion != expectedVersion) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                    "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại.");
         }
 
         User user = userRepository.getReferenceById(userId);
